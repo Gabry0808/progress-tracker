@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress — Annual Progress Tracker</title>
+<style>
+  :root{
+    --bg:#08090c; --panel:#111319; --panel2:#171920; --text:#f5f6f8;
+    --muted:#8c919d; --line:rgba(255,255,255,.08); --accent:#7c8cff;
+    --danger:#ff5572; --shadow:0 24px 70px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,Segoe UI,sans-serif}
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer}
+  .app{max-width:1180px;margin:auto;padding:28px 24px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#8c98ff,#505eff);
+    display:grid;place-items:center;font-weight:800;box-shadow:0 8px 25px rgba(100,110,255,.28)}
+  h1{font-size:26px;letter-spacing:-.04em;margin:0}
+  .subtitle{color:var(--muted);font-size:13px;margin-top:3px}
+  .icon-btn,.ghost-btn,.primary-btn{border:0;border-radius:13px;color:var(--text);transition:.18s ease}
+  .icon-btn{width:46px;height:46px;background:#17191f;font-size:25px}
+  .icon-btn:hover,.ghost-btn:hover{background:#20232b;transform:translateY(-1px)}
+  .primary-btn{background:var(--accent);padding:12px 17px;font-weight:700}
+  .primary-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .ghost-btn{background:#1a1c22;padding:11px 15px}
+  .view{display:none}.view.active{display:block}
+  .section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:15px}
+  .section-head h2{margin:0;font-size:17px;letter-spacing:-.02em}
+  .section-head span{color:var(--muted);font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+  .card{background:linear-gradient(145deg,rgba(24,26,33,.95),rgba(14,15,19,.98));
+    border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+  .card-top{display:flex;gap:13px;align-items:center;margin-bottom:23px}
+  .logo{width:48px;height:48px;border-radius:15px;background:#20232b;display:grid;place-items:center;font-size:24px}
+  .card h3{font-size:18px;margin:0 0 4px;letter-spacing:-.025em}
+  .card small{color:var(--muted)}
+  .options{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:19px}
+  .chip{display:flex;align-items:center;gap:6px;border-radius:999px;background:#191b21;padding:6px 9px;
+    font-size:11px;color:#c9ccd3;border:1px solid var(--line)}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .actions{display:flex;gap:8px}.actions button{flex:1;font-size:12px}
+  .empty{grid-column:1/-1;text-align:center;padding:70px 20px;border:1px dashed var(--line);border-radius:24px;color:var(--muted)}
+  .empty b{color:var(--text)}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(12px);display:none;
+    align-items:center;justify-content:center;padding:18px;z-index:10}
+  .modal-backdrop.show{display:flex}
+  .modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#111319;border:1px solid var(--line);
+    border-radius:27px;padding:24px;box-shadow:0 30px 100px rgba(0,0,0,.55)}
+  .modal h2{margin:0 0 20px;letter-spacing:-.04em}
+  label{display:block;color:#c7cad1;font-size:12px;font-weight:650;margin:15px 0 7px}
+  input,textarea,select{width:100%;background:#191b21;border:1px solid var(--line);border-radius:13px;
+    color:var(--text);padding:12px 13px;outline:none}
+  textarea{min-height:150px;resize:vertical}
+  input:focus,textarea:focus,select:focus{border-color:rgba(124,140,255,.65)}
+  .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+  .option-row{display:grid;grid-template-columns:1fr 64px 38px;gap:8px;align-items:center;margin-bottom:8px}
+  input[type=color]{padding:3px;height:43px}
+  .remove{width:38px;height:38px;border:0;border-radius:11px;background:#24262d;color:#aaa}
+  .palette{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin-top:8px}
+  .swatch{aspect-ratio:1;border-radius:9px;border:2px solid transparent;padding:0}
+  .swatch.selected{border-color:white;box-shadow:0 0 0 2px #111319}
+  .emoji-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:7px}
+  .emoji{border:1px solid var(--line);background:#191b21;border-radius:12px;padding:9px;font-size:20px}
+  .emoji.selected{border-color:var(--accent);background:#20243b}
+  .tracker-head{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+  .back{border:0;background:#17191f;color:#ddd;border-radius:12px;padding:10px 13px}
+  .tracker-head .logo{width:42px;height:42px;font-size:21px}
+  .progress-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+  .progress-choice{border:1px solid var(--line);background:#17191f;color:#ddd;border-radius:15px;padding:13px;
+    text-align:left}.progress-choice:hover{background:#20232a}.progress-choice .dot{display:inline-block;margin-right:7px}
+  .selected-progress{outline:2px solid var(--accent);background:#20243a}
+  .calendar-wrap{background:#111319;border:1px solid var(--line);border-radius:24px;padding:20px}
+  .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+  .year-nav{display:flex;gap:7px}.year-nav button{border:0;background:#191b21;color:#eee;border-radius:11px;padding:9px 12px}
+  .year-title{font-size:21px;font-weight:750;letter-spacing:-.04em}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:18px 0}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .weekday{text-align:center;color:#666b76;font-size:9px;padding-bottom:3px}
+  .day{position:relative;aspect-ratio:1;border-radius:50%;background:#24262d;border:0;min-width:0}
+  .day:hover{transform:scale(1.08);z-index:2}
+  .day.empty{visibility:hidden}
+  .day[data-color]{background:var(--day-color)}
+  .day.today{box-shadow:0 0 0 2px white}
+  .day .tip{display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
+    white-space:nowrap;background:#252832;color:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:10px;z-index:5}
+  .day:hover .tip{display:block}
+  .day.selected{box-shadow:0 0 0 2px #fff,0 8px 22px rgba(0,0,0,.3)}
+  .day-detail{margin-top:18px;background:#191b21;border-radius:17px;padding:16px;display:none}
+  .day-detail.show{display:block}.day-detail h3{margin:0 0 8px;font-size:14px}.day-detail p{margin:0;color:#b6bac4;white-space:pre-wrap;overflow-wrap:anywhere}
+  .detail-progress{font-size:12px;color:#ddd;margin-bottom:9px}
+  @media(max-width:600px){.app{padding:20px 14px 40px}.palette{grid-template-columns:repeat(8,1fr)}
+    .days{gap:4px}.calendar-wrap{padding:14px}.calendar-toolbar{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="brand-mark">P</div><div><h1>Progress</h1><div class="subtitle">Il tuo anno, giorno dopo giorno.</div></div></div>
+  <button class="icon-btn" id="addBtn" type="button" title="Nuovo calendario" onclick="openSetup()">+</button>
+</header>
+
+<section id="homeView" class="view active">
+  <div class="section-head"><div><h2>I tuoi calendari</h2><span>Tracker personali</span></div></div>
+  <div class="grid" id="calendarList"></div>
+</section>
+
+<section id="trackView" class="view">
+  <div class="tracker-head">
+    <button class="back" onclick="showHome()">‹ Home</button>
+    <div class="logo" id="trackLogo">◉</div><div><h2 id="trackTitle" style="margin:0">Tracker</h2><div class="subtitle">Registra il progresso di oggi</div></div>
+  </div>
+  <div class="card">
+    <label>Data</label><input id="trackDate" type="date">
+    <label>Progresso</label><div class="progress-options" id="progressChoices"></div>
+    <label>Note</label><textarea id="trackNote" placeholder="Scrivi tutto ciò che vuoi ricordare di questa giornata…"></textarea>
+    <div class="modal-actions"><button class="ghost-btn" onclick="showHome()">Annulla</button><button class="primary-btn" onclick="saveEntry()">Salva progresso</button></div>
+  </div>
+</section>
+
+<section id="calendarView" class="view">
+  <div class="tracker-head"><button class="back" onclick="showHome()">‹ Home</button><div class="logo" id="calLogo">◉</div>
+    <div><h2 id="calTitle" style="margin:0">Calendario</h2><div class="subtitle">365 giorni di progresso</div></div></div>
+  <div class="calendar-wrap">
+    <div class="calendar-toolbar"><div class="year-title" id="yearTitle"></div><div class="year-nav">
+      <button onclick="changeYear(-1)">‹</button><button onclick="changeYear(1)">›</button></div></div>
+    <div class="legend" id="legend"></div>
+    <div class="days" id="days"></div>
+    <div class="day-detail" id="dayDetail"><h3 id="detailDate"></h3><div class="detail-progress" id="detailProgress"></div><p id="detailNote"></p></div>
+  </div>
+</section>
+</div>
+
+<div class="modal-backdrop" id="setupModal">
+<div class="modal">
+  <h2>Nuovo calendario</h2>
+  <label>Nome del calendario</label><input id="nameInput" placeholder="Es. Sonno, Allenamenti, Lettura…">
+  <label>Logo</label><div class="emoji-grid" id="emojiGrid"></div>
+  <label>Opzioni di progresso</label><div id="optionRows"></div>
+  <button class="ghost-btn" onclick="addOption()">+ Aggiungi opzione</button>
+  <label>Palette colori</label><div class="palette" id="palette"></div>
+  <div class="modal-actions"><button class="ghost-btn" onclick="closeModal()">Annulla</button><button class="primary-btn" onclick="createCalendar()">Crea calendario</button></div>
+</div></div>
+
+<script>
+const KEY='progress-tracker-v1';
+const COLORS=['#ff3b30','#ff453a','#ff9f0a','#ffd60a','#a8d600','#32d74b','#30d158','#64d2ff','#0a84ff','#5e5ce6','#bf5af2','#ff375f','#ac8e68','#8e8e93','#ffffff','#00c7be','#14c3c2','#5856d6','#af52de','#ff2d55','#ff6482','#ff7eb6','#7d7aff','#7c8cff','#6f8cff','#5ac8fa','#34c759','#c7f000','#f5c542','#e67e22','#d35400','#e84393','#00b894','#0984e3','#6c5ce7','#2d3436','#636e72','#fdcb6e','#ffeaa7','#55efc4'];
+const EMOJIS=['🛏️','🏋️','🏃','🚴','🧘','📚','💧','🥗','😴','🎯','💻','🎸','🧠','❤️','☀️','🧹','✍️','💰','🚭','☕','🌱','🎨','🎵','🧑‍💻','📖','🧊','🕐','⚽','🏊','🧘‍♂️','🍎','🚶','🧩','🎓','💡','📝'];
+let data=JSON.parse(localStorage.getItem(KEY)||'{"calendars":[]}');
+let currentId=null,currentYear=new Date().getFullYear(),selectedColor=COLORS[8],selectedEmoji=EMOJIS[0],selectedProgress=null;
+
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');}
+function showHome(){show('homeView');renderHome();}
+function openSetup(){
+  $('nameInput').value='';selectedEmoji=EMOJIS[0];selectedColor=COLORS[8];$('optionRows').innerHTML='';
+  addOption('Opzione 1');addOption('Opzione 2');renderEmoji();renderPalette();$('setupModal').classList.add('show');
+}
+function closeModal(){$('setupModal').classList.remove('show')}
+if ($('addBtn')) $('addBtn').addEventListener('click', openSetup);
+
+function renderEmoji(){ $('emojiGrid').innerHTML=EMOJIS.map(e=>`<button class="emoji ${e===selectedEmoji?'selected':''}" onclick="selectedEmoji='${e}';renderEmoji()">${e}</button>`).join('');}
+function renderPalette(){ $('palette').innerHTML=COLORS.map(c=>`<button class="swatch ${c===selectedColor?'selected':''}" style="background:${c}" onclick="selectedColor='${c}';renderPalette()"></button>`).join('');}
+function addOption(name=''){
+  const row=document.createElement('div');row.className='option-row';
+  row.innerHTML=`<input class="opt-name" placeholder="Nome del progresso" value="${escapeAttr(name)}"><input class="opt-color" type="color" value="${selectedColor}"><button class="remove" onclick="this.parentElement.remove()">×</button>`;
+  $('optionRows').appendChild(row);
+}
+function escapeAttr(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function createCalendar(){
+  const name=$('nameInput').value.trim();
+  const rows=[...document.querySelectorAll('.option-row')].map(r=>({name:r.querySelector('.opt-name').value.trim(),color:r.querySelector('.opt-color').value})).filter(x=>x.name);
+  if(!name)return alert('Inserisci un nome per il calendario.');
+  if(rows.length<2)return alert('Aggiungi almeno due opzioni di progresso.');
+  const cal={id:(crypto.randomUUID ? crypto.randomUUID() : 'cal-'+Date.now()+'-'+Math.random().toString(36).slice(2)),name,logo:selectedEmoji,options:rows,entries:{}};
+  data.calendars.push(cal);persist();closeModal();showHome();
+}
+function renderHome(){
+  const list=$('calendarList');
+  if(!data.calendars.length){list.innerHTML=`<div class="empty"><b>Nessun calendario ancora.</b><br>Aggiungi il tuo primo tracker con il pulsante +.</div>`;return;}
+  list.innerHTML=data.calendars.map(c=>`<article class="card">
+    <div class="card-top"><div class="logo">${c.logo}</div><div><h3>${escapeHtml(c.name)}</h3><small>${Object.keys(c.entries).length} giorni registrati</small></div></div>
+    <div class="options">${c.options.map(o=>`<span class="chip"><i class="dot" style="background:${o.color}"></i>${escapeHtml(o.name)}</span>`).join('')}</div>
+    <div class="actions"><button class="ghost-btn" onclick="openTracker('${c.id}')">Track progressi</button><button class="primary-btn" onclick="openCalendar('${c.id}')">Vai al calendario</button></div>
+  </article>`).join('');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+
+function openTracker(id){
+  currentId=id;const c=data.calendars.find(x=>x.id===id);selectedProgress=c.options[0].name;
+  $('trackLogo').textContent=c.logo;$('trackTitle').textContent=c.name;$('trackDate').value=new Date().toISOString().slice(0,10);
+  $('trackNote').value='';renderProgressChoices();show('trackView');
+}
+function renderProgressChoices(){
+  const c=data.calendars.find(x=>x.id===currentId);
+  $('progressChoices').innerHTML=c.options.map(o=>`<button class="progress-choice ${selectedProgress===o.name?'selected-progress':''}" onclick="selectedProgress='${escapeAttr(o.name)}';renderProgressChoices()"><i class="dot" style="background:${o.color}"></i>${escapeHtml(o.name)}</button>`).join('');
+}
+function saveEntry(){
+  const c=data.calendars.find(x=>x.id===currentId),date=$('trackDate').value;
+  if(!date||!selectedProgress)return;
+  c.entries[date]={progress:selectedProgress,note:$('trackNote').value};
+  persist();openCalendar(currentId);
+}
+function openCalendar(id){
+  currentId=id;currentYear=Math.max(2026,new Date().getFullYear());
+  const c=data.calendars.find(x=>x.id===id);$('calLogo').textContent=c.logo;$('calTitle').textContent=c.name;renderCalendar();show('calendarView');
+}
+function changeYear(delta){currentYear=Math.max(2026,currentYear+delta);renderCalendar();}
+function renderCalendar(){
+  const c=data.calendars.find(x=>x.id===currentId);$('yearTitle').textContent=currentYear;
+  $('legend').innerHTML=c.options.map(o=>`<span><i class="dot" style="background:${o.color}"></i>${escapeHtml(o.name)}</span>`).join('')+'<span><i class="dot" style="background:#24262d"></i>Nessun dato</span>';
+  const days=$('days');days.innerHTML='';
+  ['L','M','M','G','V','S','D'].forEach(d=>days.insertAdjacentHTML('beforeend',`<div class="weekday">${d}</div>`));
+  const start=new Date(currentYear,0,1),end=new Date(currentYear+1,0,1),offset=(start.getDay()+6)%7,total=(end-start)/86400000;
+  for(let i=0;i<offset;i++)days.insertAdjacentHTML('beforeend','<button class="day empty"></button>');
+  const today=new Date().toISOString().slice(0,10);
+  for(let i=0;i<total;i++){
+    const d=new Date(currentYear,0,i+1),key=localKey(d),entry=c.entries[key],opt=entry&&c.options.find(o=>o.name===entry.progress);
+    const b=document.createElement('button');b.className='day'+(key===today?' today':'');if(opt)b.style.setProperty('--day-color',opt.color);
+    b.innerHTML=`<span class="tip">${formatDate(d)}${entry?' · '+escapeHtml(entry.progress):''}</span>`;if(entry)b.dataset.color='1';
+    b.onclick=()=>showDay(key);days.appendChild(b);
+  }
+  $('dayDetail').classList.remove('show');
+}
+function localKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function formatDate(d){return new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);}
+function showDay(key){
+  const c=data.calendars.find(x=>x.id===currentId),e=c.entries[key],d=new Date(key+'T12:00:00');
+  $('detailDate').textContent=formatDate(d);
+  $('detailProgress').textContent=e?`Progresso: ${e.progress}`:'Nessun progresso registrato';
+  $('detailNote').textContent=e?.note||'Nessuna nota per questo giorno.';
+  $('dayDetail').classList.add('show');
+}
+renderEmoji();renderPalette();renderHome();
+</script>
+</body>
+</html>
